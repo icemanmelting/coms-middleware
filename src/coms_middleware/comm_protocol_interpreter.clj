@@ -4,8 +4,7 @@
             [coms-middleware.readers.fuel-reader :as fuel]
             [coms-middleware.readers.temperature-reader :as temp]
             [coms-middleware.readers.common :refer [car-running?]])
-  (:import (com.ibm.icu.impl SimpleCache)
-           (pt.iceman.middleware.cars SimpleCommand BaseCommand Trip)
+  (:import (pt.iceman.middleware.cars SimpleCommand BaseCommand Trip)
            (pt.iceman.middleware.cars.ice ICEBased)))
 
 (def ^:const abs-anomaly-off 128)
