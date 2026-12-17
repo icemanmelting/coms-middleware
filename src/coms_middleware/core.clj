@@ -33,10 +33,10 @@
   "Send a short textual message over a DatagramSocket to the specified
   host and port. If the string is over 512 bytes long, it will be
   truncated."
-  [^DatagramSocket socket ^byte [] payload ^String host ^long port]
+  [^DatagramSocket socket ^byte [] payload ^String host ^Long port]
   (let [^int length (alength payload)
-        address (InetSocketAddress. host port)
-        packet (DatagramPacket. payload ^int length ^SocketAddress address)]
+        ^InetSocketAddress address (InetSocketAddress. host port)
+        packet (DatagramPacket. payload length address)]
     (.send socket packet)))
 
 (defn bytes-to-int
@@ -116,15 +116,6 @@
 (extend MCUSource p/Dispatcher impl/default-dispatcher-implementation)
 (extend MCUSource p/Taker impl/common-taker-implementation)
 (extend MCUSource p/Outputter impl/common-outputter-implementation)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; SocketServerSource — TCP source. Same bridge pattern as MCUSource, plus an
-;; accept loop that spawns one reader thread per client. The old
-;; SocketClientHandler used to create transactions manually per message; it now
-;; only decodes and queues values — transaction lifecycle is framework-owned.
-;; (Behavior fix vs the old stack: the handler thread exits on client EOF instead
-;; of spinning on empty buffers forever.)
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defrecord SocketClientHandler [socket queue]
   Runnable
@@ -272,11 +263,6 @@
       (.writeObject dos v))
     (.toByteArray buff)))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;<DashboardSink>;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; The sink protocol now passes the VALUE (not the shard) to :sink; the framework
-;; updates the shard and terminates the transaction via sink-dispatcher-implementation.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 (defrecord DashboardSink [name forward-to threads connects-to fns tx poll-frequency time-unit split-conf splitted? batch-size
                           execution-state mutable-state conf error-conf await-for-termination-time editable keep-meta return-xfn-res?
                           destination-host destination-port])
@@ -337,18 +323,7 @@
 (extend DashboardSink p/Taker impl/common-taker-implementation)
 (extend DashboardSink p/Outputter impl/common-outputter-implementation)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;</DashboardSink>;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Jobs: the job x-fn is now validated with arity 2 [:thread-number :conf], so
-;; save-base-command takes (and ignores) those two args.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 (defn save-base-command [_ _] base-command)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; JDBCSink x-fn: the pre-implemented JDBCSink calls (x-fn conn value) — same
-;; 2-arg shape as the old stack, so add-to-db is unchanged.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defn- command->update-km [command]
   {:constant_kilometers (.getTotalDistance command)

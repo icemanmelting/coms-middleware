@@ -1,30 +1,25 @@
 (ns coms-middleware.core-test
   (:require [clojure.test :refer :all]
-            [sn0wst0rm-tx-manager.protocols.impl :refer [set-transaction-manager]]
-            [sn0wst0rm-tx-manager.protocols.transaction-manager :as tx-mng]
-            [sn0wst0rm-tx-manager.protocols.transaction :as tx]
-            [sn0wst0rm-tx-manager.protocols.transaction-shard :as tx-shard]
-            [sn0wst0rm-core.protocols.protocols :as p]
-            [sn0wst0rm-core.protocols.impl :refer [->LocalQueue]]
-            [sn0wst0rm-core.common :as core-common]
-            [coms-middleware.core :refer [make-socket
-                                          send-packet
-                                          serialize
-                                          receive-packet
-                                          ->MCUSource
-                                          map->MCUSource
-                                          ->BaseCommandGrinder
-                                          map->BaseCommandGrinder
-                                          ->DashboardSink
-                                          map->DashboardSink
-                                          base-command
-                                          trip]]
             [coms-middleware.comm-protocol-interpreter :as interpreter]
-            [coms-middleware.readers.speed-rpm-reader :as speed]
+            [coms-middleware.core :refer [base-command
+                                          make-socket
+                                          map->BaseCommandGrinder
+                                          map->DashboardSink
+                                          map->MCUSource
+                                          send-packet
+                                          trip]]
             [coms-middleware.readers.fuel-reader :as fuel]
-            [next.jdbc :as jdbc])
-  (:import (java.net ServerSocket Socket)
-           (java.io ObjectInputStream)
+            [coms-middleware.readers.speed-rpm-reader :as speed]
+            [next.jdbc :as jdbc]
+            [sn0wst0rm-core.common :as core-common]
+            [sn0wst0rm-core.protocols.impl :refer [->LocalQueue]]
+            [sn0wst0rm-core.protocols.protocols :as p]
+            [sn0wst0rm-tx-manager.protocols.impl :refer [set-transaction-manager]]
+            [sn0wst0rm-tx-manager.protocols.transaction :as tx]
+            [sn0wst0rm-tx-manager.protocols.transaction-manager :as tx-mng]
+            [sn0wst0rm-tx-manager.protocols.transaction-shard :as tx-shard])
+  (:import (java.io ObjectInputStream)
+           (java.net ServerSocket Socket)
            (java.util UUID)
            (pt.iceman.middleware.cars SimpleCommand)
            (pt.iceman.middleware.cars.ice ICEBased)))

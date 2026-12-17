@@ -1,4 +1,4 @@
-(defproject coms-middleware "0.1.0-SNAPSHOT"
+(defproject coms-middleware "1.0"
   :description "FIXME: write description"
   :url "http://example.com/FIXME"
   :license {:name "EPL-2.0 OR GPL-2.0-or-later WITH Classpath-exception-2.0"
@@ -14,7 +14,7 @@
                  [org.clojure/tools.logging :scope "provided"]
                  [com.sn0wf1eld/sn0wst0rm-core :scope "provided"]
                  [com.sn0wf1eld/sn0wst0rm-tx-manager :scope "provided"]
-                 [pt.iceman/comms-common "1.0-SNAPSHOT"]
+                 [pt.iceman/comms-common "1.0"]
                  [com.cognitect/transit-clj]
                  [com.github.seancorfield/next.jdbc]
                  [org.postgresql/postgresql]
